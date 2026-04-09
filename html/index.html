@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Downtown Cab Co.</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ═══════════ PDA ═══════════ -->
+<div class="draggable-widget hidden" id="pdaWidget"
+     data-save-key="dcc_pda_pos" data-default-x="50" data-default-y="50">
+
+  <div class="widget-handle" data-drag-target="pdaWidget">
+    <span class="handle-dots">&#9776;</span>
+    <span class="handle-label">Downtown Cab Co.</span>
+    <button class="handle-close" onclick="closePDA()">&#x2715;</button>
+  </div>
+
+  <div class="phone">
+    <div class="phone-notch"><div class="phone-camera"></div></div>
+    <div class="phone-screen">
+
+      <!-- HEADER avec logo SVG inline -->
+      <div class="pda-header">
+        <div class="pda-skyline"></div>
+        <div class="pda-heli"></div>
+        <!-- Logo Downtown Cab Co. en SVG directement dans le HTML -->
+        <svg viewBox="0 0 300 100" xmlns="http://www.w3.org/2000/svg"
+             style="display:block;width:100%;height:100px;position:relative;z-index:2;">
+          <!-- Ligne déco haut -->
+          <line x1="30" y1="10" x2="270" y2="10" stroke="#E8B000" stroke-width="1.5" stroke-dasharray="4,3" opacity=".8"/>
+          <polygon points="150,6 154,10 150,14 146,10" fill="#E8B000" opacity=".9"/>
+          <!-- DOWNTOWN -->
+          <text x="150" y="46"
+                text-anchor="middle"
+                font-family="Impact, 'Arial Narrow', Arial, sans-serif"
+                font-size="42" font-weight="900" letter-spacing="6"
+                fill="#F0E6C8"
+                paint-order="stroke" stroke="#1A0800" stroke-width="3">DOWNTOWN</text>
+          <!-- CAB -->
+          <text x="105" y="74"
+                text-anchor="middle"
+                font-family="Impact, 'Arial Narrow', Arial, sans-serif"
+                font-size="32" font-weight="900" letter-spacing="5"
+                fill="#F5C518"
+                paint-order="stroke" stroke="#1A0800" stroke-width="2">CAB</text>
+          <!-- Point décoratif central -->
+          <circle cx="150" cy="67" r="5" fill="#F5C518"/>
+          <circle cx="150" cy="67" r="3" fill="#E8B000"/>
+          <!-- CO. -->
+          <text x="196" y="74"
+                text-anchor="middle"
+                font-family="Impact, 'Arial Narrow', Arial, sans-serif"
+                font-size="32" font-weight="900" letter-spacing="4"
+                fill="#F5C518"
+                paint-order="stroke" stroke="#1A0800" stroke-width="2">CO.</text>
+          <!-- Ligne déco bas -->
+          <line x1="50" y1="83" x2="250" y2="83" stroke="#E8B000" stroke-width="1" opacity=".5"/>
+        </svg>
+        <div class="pda-subtitle" id="pdaSubtitle">CONFIGURATION TARIF</div>
+      </div>
+
+      <!-- PAGE : Menu emploi -->
+      <div class="pda-page active" id="page-menu">
+        <button class="pda-btn yellow" id="btnDuty" onclick="toggleDuty()">&#9654; Prendre le service</button>
+        <button class="pda-btn yellow" onclick="toggleMeterWidget()">Activer/Desactiver le compteur</button>
+        <button class="pda-btn yellow" onclick="openPage('page-tarif')">Tarif : Distance</button>
+        <button class="pda-btn yellow" onclick="openPage('page-history')">Historique</button>
+        <button class="pda-btn dark"   onclick="closePDA()">Fermer</button>
+      </div>
+
+      <!-- PAGE : Tarif km -->
+      <div class="pda-page" id="page-tarif">
+        <div class="pda-form-title">Tarif au kilometre</div>
+        <div class="pda-input-group">
+          <label>Prix / km ($)</label>
+          <input type="number" id="inputTarifKm" value="150" min="1" max="9999">
+        </div>
+        <button class="pda-btn yellow" onclick="applyTarif()">Appliquer</button>
+        <button class="pda-btn dark"   onclick="resetTarif()">Reset prix ($150/km)</button>
+        <button class="pda-btn dark"   onclick="openPage('page-menu')">&#8592; Retour</button>
+      </div>
+
+      <!-- PAGE : Historique -->
+      <div class="pda-page" id="page-history">
+        <div class="pda-form-title">Historique des courses</div>
+        <div class="history-list" id="historyList">
+          <div class="history-empty">Chargement...</div>
+        </div>
+        <button class="pda-btn dark" onclick="openPage('page-menu')">&#8592; Retour</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ COMPTEUR SCHMIDT G4 ═══════════ -->
+<div class="draggable-widget hidden" id="meterWidget"
+     data-save-key="dcc_meter_pos" data-default-x="15" data-default-y="82">
+
+  <div class="widget-handle meter-handle" data-drag-target="meterWidget">
+    <span class="handle-dots">&#9776;</span>
+    <span class="handle-label" style="font-size:10px;">Schmidt G4</span>
+    <button class="handle-close" onclick="hideMeterWidget()">&#x2715;</button>
+  </div>
+
+  <div class="taximeter-wrap">
+    <div class="meter-header">
+      <div class="meter-brand-icon"></div>
+      <div class="meter-brand-text">Schmidt Model G4 Taximeter</div>
+      <div class="meter-serial">Serial No: 40000</div>
+    </div>
+    <div class="meter-body">
+      <div class="meter-col">
+        <div class="meter-value" id="meterPrice">$0.00</div>
+        <div class="meter-label">PRIX</div>
+      </div>
+      <div class="meter-col">
+        <div class="meter-value meter-rate" id="meterRate">$--/km</div>
+        <div class="meter-label">TARIF</div>
+      </div>
+    </div>
+    <div class="meter-footer">
+      <div class="meter-led red"   id="ledOff"></div>
+      <div class="meter-led green" id="ledOn"></div>
+      <button class="meter-btn" onclick="toggleMeter()">Tarif</button>
+      <button class="meter-btn" onclick="toggleMeter()">Mem.Tot</button>
+      <button class="meter-btn" onclick="resetMeter()">Ext.Clr</button>
+      <button class="meter-btn">Fare</button>
+      <div class="meter-status" id="meterStatus">VACANT</div>
+    </div>
+  </div>
+</div>
+
+<script src="js/drag.js"></script>
+<script src="js/taximeter.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
